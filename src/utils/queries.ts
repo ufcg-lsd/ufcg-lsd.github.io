@@ -54,16 +54,6 @@ export const HOME_QUERY = `
         }
       }
     }
-    publicationsCollection(order: date_DESC, limit: 7) {
-      items {
-        title
-        authors
-        venue
-        field
-        link
-        date
-      }
-    }
     workingFieldsCollection(limit: 20) {
       items {
         name
@@ -82,12 +72,7 @@ export const HOME_QUERY = `
         text {
           json
         }
-        thumb {
-          url
-          width
-          height
-        }
-        videoUrl
+        playlistUrl
       }
     }
     contactCollection(where: { id: "email" }) {
@@ -104,30 +89,6 @@ export const HOME_QUERY = `
         descricaoCurta
         date
         link
-      }
-    }
-  }
-`;
-
-export const PORTFOLIO_QUERY = `
-  query {
-    pageHeaderCollection(where: { id_in: ["portfolio", "publicacoes-destaque"] }) {
-      items {
-        id
-        title
-        text {
-          json
-        }
-      }
-    }
-    publicationsCollection(order: date_DESC, limit: 5) {
-      items {
-        title
-        authors
-        venue
-        field
-        link
-        date
       }
     }
   }
@@ -277,11 +238,6 @@ export const INSTITUCIONAL_QUERY = `
       items {
         text {
           json
-        }
-        thumb {
-          url
-          width
-          height
         }
       }
     }
