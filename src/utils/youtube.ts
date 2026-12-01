@@ -107,27 +107,41 @@ function extractJsonObject(source: string, startIndex: number): unknown | null {
   return null;
 }
 
-function getTitleFromNode(node: Record<string, unknown>): string {
-  const titleObj = node.title as
-    | { simpleText?: string; runs?: Array<{ text?: string }> }
-    | string
-    | undefined;
-
-  if (typeof titleObj === "string" && titleObj.trim()) {
-    return titleObj.trim();
+function extractStringTitle(value: unknown): string {
+  if (typeof value === "string" && value.trim()) {
+    return value.trim();
   }
-
-  if (titleObj && typeof titleObj === "object") {
-    if (typeof titleObj.simpleText === "string" && titleObj.simpleText.trim()) {
-      return titleObj.simpleText.trim();
+  if (value && typeof value === "object") {
+    const obj = value as {
+      simpleText?: string;
+      runs?: Array<{ text?: string }>;
+    };
+    if (typeof obj.simpleText === "string" && obj.simpleText.trim()) {
+      return obj.simpleText.trim();
     }
-    if (Array.isArray(titleObj.runs)) {
-      const joined = titleObj.runs
+    if (Array.isArray(obj.runs)) {
+      const joined = obj.runs
         .map((r) => r?.text ?? "")
         .join("")
         .trim();
       if (joined) return joined;
     }
+  }
+  return "";
+}
+
+function getTitleFromNode(node: Record<string, unknown>): string {
+  const candidates = [node.title, node.headline, node.accessibility];
+  for (const cand of candidates) {
+    const found = extractStringTitle(cand);
+    if (found) return found;
+  }
+
+  const label = (
+    node.accessibility as { accessibilityData?: { label?: string } } | undefined
+  )?.accessibilityData?.label;
+  if (typeof label === "string" && label.trim()) {
+    return label.trim().split(" por ")[0].split(" by ")[0].trim();
   }
 
   return "Vídeo";
@@ -150,15 +164,13 @@ function collectPlaylistVideosFromData(
   const record = root as Record<string, unknown>;
 
   if (
-    record.playlistVideoRenderer &&
-    typeof record.playlistVideoRenderer === "object"
+    typeof record.videoId === "string" &&
+    /^[A-Za-z0-9_-]{11}$/.test(record.videoId)
   ) {
-    const renderer = record.playlistVideoRenderer as Record<string, unknown>;
-    const id = typeof renderer.videoId === "string" ? renderer.videoId : "";
-    const title = getTitleFromNode(renderer);
+    const id = record.videoId;
+    const title = getTitleFromNode(record);
 
     if (
-      /^[A-Za-z0-9_-]{11}$/.test(id) &&
       !seen.has(id) &&
       title !== "Private video" &&
       title !== "Deleted video"
@@ -191,7 +203,7 @@ async function fetchYouTubePlaylistFromPage(
         "Accept-Language": "pt-BR,pt;q=0.9,en;q=0.8",
         Cookie: "CONSENT=YES+cb.20210328-17-p0.en+FX+100",
       },
-      cache: "no-store",
+      next: { revalidate: 3600 },
     });
 
     if (!response.ok) return [];
@@ -206,7 +218,6 @@ async function fetchYouTubePlaylistFromPage(
     const seen = new Set<string>();
     const videos: PlaylistVideo[] = [];
     collectPlaylistVideosFromData(initialData, seen, videos);
-    console.log("Playlist HTML length:", html.length, "has ytInitialData:", markerIndex !== -1, "videos:", videos.length);
     return videos;
   } catch {
     return [];
