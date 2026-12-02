@@ -29,6 +29,7 @@ jobs:
           context: .
           file: ./Dockerfile.production
           no-cache: true
+          load: true
           tags: my-site:latest
           build-args: |
             NEXT_PUBLIC_CONTENTFUL_SPACE=${{ secrets.NEXT_PUBLIC_CONTENTFUL_SPACE }}
@@ -37,7 +38,8 @@ jobs:
 
       - name: Run container and copy output
         run: |
-          docker run --rm -v ${{ github.workspace }}/output:/output my-site
+          mkdir -p "${{ github.workspace }}/output"
+          docker run --rm -v "${{ github.workspace }}/output:/output" my-site:latest
 
       - name: Deploy to GitHub Pages
         if: github.ref == 'refs/heads/main'
