@@ -14,6 +14,7 @@ import {
   IWorkingFieldWithCounts,
 } from "@/utils/interfaces";
 import { HOME_QUERY } from "@/utils/queries";
+import { fetchYouTubePlaylistVideos } from "@/utils/youtube";
 
 const RESEARCH_LINE_COLORS = ["purple", "blue", "magenta", "amber", "rose"];
 
@@ -63,6 +64,7 @@ export default async function Home() {
   )[0];
 
   const facaParte = facaParteCollection.items[0];
+  const playlistVideos = await fetchYouTubePlaylistVideos(facaParte?.playlistUrl);
   const email = contactCollection.items[0]?.link;
 
   const researchLines: IResearchLine[] = (workingFields?.items || []).map(
@@ -92,6 +94,7 @@ export default async function Home() {
           title={facaParteHeader?.title}
           text={facaParteHeader?.text}
           facaParte={facaParte}
+          videos={playlistVideos}
           email={email}
           researchLines={researchLines}
         />

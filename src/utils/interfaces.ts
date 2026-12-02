@@ -70,7 +70,7 @@ export interface IPhotoGallery {
 export interface IFacaParte {
   text: { json: Document };
   thumb: { url: string; width: number; height: number };
-  videoUrl?: string;
+  playlistUrl?: string;
 }
 
 export interface INovidade {

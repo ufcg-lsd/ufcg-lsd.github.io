@@ -45,7 +45,7 @@ export const ResearchLines = ({ lines }: { lines: IResearchLine[] }) => {
                 href={`/equipe?area=${encodeURIComponent(line.name)}`}
                 className="hover:text-gray-900 hover:underline"
               >
-                {line.professors} colaboradores
+                {line.professors} professor(es)
               </Link>
             </span>
           </div>
