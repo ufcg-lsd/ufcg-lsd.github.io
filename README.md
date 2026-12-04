@@ -20,8 +20,13 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 ## Automatic update of Pensadouro LSD
 
-The homepage queries the Pensadouro LSD RSS feed during the build and uses the two
-most recent publications. If the feed fails, it uses the news items registered in Contentful.
+The `scripts/sync_pensadouro.py` script checks the two most recent Pensadouro LSD RSS
+posts every hour (at minute 30). For each post, it checks Contentful by link and only
+creates and publishes it if it is missing, so repeated runs do not create duplicates.
+
+The homepage reads the two most recent news items from Contentful only. GitHub Actions
+rebuilds and publishes the static site every two hours. To enable the importer, add a
+`CONTENTFUL_CMA_TOKEN` repository secret with Content Management API access.
 
 The site is rebuilt and published automatically:
 
@@ -29,8 +34,8 @@ The site is rebuilt and published automatically:
 - every two hours, by the schedule (cron) in `.github/workflows/deploy.yml`;
 - manually, in **Actions > Build and Deploy via Docker > Run workflow**.
 
-Changes in Contentful and new Pensadouro posts appear on the site in the next cycle
-(up to two hours).
+New Pensadouro posts appear on the site after the next synchronization and site build,
+usually within two hours.
 
 ## Learn More
 

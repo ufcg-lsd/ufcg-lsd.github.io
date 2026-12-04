@@ -2,7 +2,7 @@ import { FacaParteSection } from "@/components/FacaParteSection";
 import { Hero } from "@/components/Hero";
 import { Mosaic } from "@/components/Mosaic";
 import { PageFrame } from "@/components/PageFrame";
-import { getContent, getPensadouroPosts } from "@/utils/contentful";
+import { getContent } from "@/utils/contentful";
 import {
   IContact,
   IFacaParte,
@@ -19,18 +19,15 @@ import { fetchYouTubePlaylistVideos } from "@/utils/youtube";
 const RESEARCH_LINE_COLORS = ["purple", "blue", "magenta", "amber", "rose"];
 
 export default async function Home() {
-  const [contentfulData, rssPosts] = await Promise.all([
-    getContent<{
-      homePostCollection: { items: IHomePost[] };
-      mainBannerCollection: { items: IMainBanner[] };
-      pageHeaderCollection: { items: IPageHeader[] };
-      workingFieldsCollection: { items: IWorkingFieldWithCounts[] };
-      facaParteCollection: { items: IFacaParte[] };
-      contactCollection: { items: IContact[] };
-      newsCollection: { items: INovidade[] };
-    }>(HOME_QUERY),
-    getPensadouroPosts(2),
-  ]);
+  const contentfulData = await getContent<{
+    homePostCollection: { items: IHomePost[] };
+    mainBannerCollection: { items: IMainBanner[] };
+    pageHeaderCollection: { items: IPageHeader[] };
+    workingFieldsCollection: { items: IWorkingFieldWithCounts[] };
+    facaParteCollection: { items: IFacaParte[] };
+    contactCollection: { items: IContact[] };
+    newsCollection: { items: INovidade[] };
+  }>(HOME_QUERY);
 
   const {
     homePostCollection: posts,
@@ -41,15 +38,13 @@ export default async function Home() {
     contactCollection,
     newsCollection: contentfulNewsCollection,
   } = contentfulData;
-  const latestNews =
-    rssPosts.length > 0
-      ? rssPosts
-      : contentfulNewsCollection.items
-          .slice(0, 2)
-          .map((item) => ({
-            ...item,
-            description: item.descricaoCurta,
-          }));
+  const latestNews = contentfulNewsCollection.items.map((item) => ({
+    label: item.label,
+    title: item.title,
+    description: item.descricaoCurta,
+    date: item.date,
+    link: item.link,
+  }));
 
   const { title, text } = headers.items.filter(
     (header) => header.id == "home",
